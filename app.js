@@ -229,6 +229,9 @@ function renderTray() {
   $('retake').textContent = `Retake #${state.selected + 1}`;
   $('start').setAttribute('aria-label', `Take ${n} photo${n > 1 ? 's' : ''}`);
   $('startLabel').textContent = `Take ${n}`;
+  const l = LAYOUTS[state.layout];
+  $('layoutBtnLabel').textContent = `${l.label} · ${n}`;
+  $('layoutBtn').setAttribute('aria-label', `Layout: ${l.label}, ${n} photo${n > 1 ? 's' : ''}. Change layout`);
   $('shotBadge').textContent = `Shot ${state.selected + 1} of ${n}`;
   renderFilters();
 }
@@ -437,7 +440,7 @@ function setTab(tab, focus) {
     $(t.getAttribute('aria-controls')).hidden = !on;
   });
   state.tab = tab.id.slice(4);
-  if (focus) tab.focus();
+  if (focus) tab.focus({ preventScroll: true });
 }
 tabs.forEach((t, i) => {
   t.onclick = () => setTab(t);
@@ -448,6 +451,9 @@ tabs.forEach((t, i) => {
     setTab(tabs[(to + tabs.length) % tabs.length], true);
   };
 });
+
+// Shortcut from the camera view straight to the Layout tab.
+$('layoutBtn').onclick = () => { setMode('edit', false); setTab($('tab-layout'), true); };
 
 // Self-check for the layout math and reorder.
 console.assert(geometry(LAYOUTS.grid4).cells[3].x === PAD + 480 + GAP, 'grid4 cell 4 x');

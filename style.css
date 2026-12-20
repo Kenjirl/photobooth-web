@@ -51,12 +51,13 @@ main {
 [data-mode=edit] main { grid-template-columns: minmax(0, 0fr) minmax(0, 1.4fr) minmax(0, 1fr); }
 
 /* Sliding columns: inner width fixed at the open column's size (1.4fr / 1fr of 2.4) so content doesn't squash while it animates */
-.col { min-width: 0; overflow: hidden; transition: visibility var(--slide); }
+.col { min-width: 0; overflow: hidden; }
 .cam { display: flex; justify-content: flex-end; }
 .cam > section { flex: 0 0 auto; width: 100%; min-width: calc(100cqw * 7 / 12); padding-right: 24px; }
 .tools { position: sticky; top: 16px; align-self: start; }
 .tools > aside { width: 100%; min-width: calc(100cqw * 5 / 12); padding-left: 24px; }
-[data-mode=shoot] .tools, [data-mode=edit] .cam { visibility: hidden; }
+/* hide only after the slide ends, but show at once so focus can move in */
+[data-mode=shoot] .tools, [data-mode=edit] .cam { visibility: hidden; transition: visibility var(--slide); }
 
 /* ---------- Buttons ---------- */
 button, .btn {
@@ -90,10 +91,20 @@ button svg, .tablist svg { fill: none; stroke: currentColor; stroke-width: 2; st
 .timers { display: flex; gap: 4px; padding: 4px; background: #1d1a18; border-radius: 12px; justify-self: start; }
 .timers button { min-width: 48px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--dark-ink); font-weight: 600; font-size: 14px; }
 .timers button[aria-pressed=true] { background: var(--bg); color: var(--ink); }
+.center { display: flex; align-items: flex-start; gap: 10px; }
+.layout-btn { flex-direction: column; gap: 2px; min-height: 56px; margin-top: 6px; padding: 4px 10px; font-size: 12px; white-space: nowrap; background: transparent; color: var(--dark-ink); border-color: #5a4e47; }
+.layout-btn:hover:not(:disabled) { border-color: var(--dark-ink); }
 .shutter-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: #b8ada3; }
 .shutter { width: 68px; height: 68px; min-height: 0; border-radius: 50%; padding: 0; border: 4px solid var(--dark-ink); background: var(--accent); box-shadow: inset 0 0 0 4px var(--dark); }
 .shutter:hover:not(:disabled) { border-color: #fff; }
 .bar-right { display: flex; flex-wrap: wrap; gap: 8px; justify-self: end; justify-content: flex-end; }
+/* Narrow booth unit (laptops, phones): shutter + Layout on top, timer and buttons underneath */
+.unit { container-type: inline-size; }
+@container (max-width: 660px) {
+  .bar { display: flex; flex-wrap: wrap; justify-content: center; }
+  .center { order: -1; flex-basis: 100%; justify-content: center; }
+  .bar-right { justify-content: center; }
+}
 .unit .bar-right button, .unit .btn { min-height: 40px; padding: 0 14px; background: transparent; color: var(--dark-ink); border-color: #5a4e47; font-size: 14px; }
 .unit .bar-right button:hover:not(:disabled), .unit .btn:hover { border-color: var(--dark-ink); }
 
@@ -176,8 +187,6 @@ button svg, .tablist svg { fill: none; stroke: currentColor; stroke-width: 2; st
   .cam > section { margin-bottom: 16px; }
   .panel { max-height: none; }
   .tablist button { width: 64px; }
-  .bar { grid-template-columns: 1fr auto; }
-  .bar-right { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shot-list, .filters { grid-template-columns: 1fr; }
